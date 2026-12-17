@@ -1,17 +1,16 @@
-import pandas as pd
-import numpy as np
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.feature_extraction.text import TfidfVectorizer
+from pathlib import Path
+
 import joblib
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from sklearn.svm import LinearSVC
-import time
+import pandas as pd
 
 
-input = input("Enter Email Content: \n")
+message_text = input("Enter Email Content: \n").strip()
 
 
-df = pd.DataFrame([[input]], columns=['Words'])
+if not message_text:
+    raise SystemExit("Please enter a non-empty email message.")
+
+df = pd.DataFrame([[message_text]], columns=['Words'])
 
 # pre-process input data
 
@@ -39,7 +38,8 @@ df['word_count'] = df['Words'].apply(lambda x: len(x.split()))
 # Show the updated DataFrame
 df_FE = pd.DataFrame(df)
 
-vectorizer = joblib.load('tfidf_vectorizer.pkl')
+project_dir = Path(__file__).resolve().parent
+vectorizer = joblib.load(project_dir / 'tfidf_vectorizer.pkl')
 
 # Step 1: Vectorize the 'Words' column
 vectorize_words = vectorizer.transform(df_FE['Words'])
@@ -56,9 +56,8 @@ new_df = df_FE[['spam_word_count', 'message_length', 'word_count']].reset_index(
 # Step 4: Concatenate TF-IDF features with the selected columns
 new_df = pd.concat([vectorize_words, new_df], axis=1)
 
-model = joblib.load('spam_classifier_model.pkl')
+model = joblib.load(project_dir / 'spam_classifier_model.pkl')
 
 pred = model.predict(new_df)
 
-print(f"The email you input is {pred[0]}")
-time.sleep(5)
+print(f"The email you input is {pred[0]}")
